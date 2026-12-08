@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Only Cells · 2026 Wrapped · Forged Frameworks</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+/* ============================================================
+   CARD CONTENT. Everything client-specific lives here.
+   Rules: counts and time together only. No hours, no money. No patient details.
+   ============================================================ */
+const DATA = {
+  client: "Only Cells",
+  cards: [
+    { type: "intro", theme: "ink", secs: 6,
+      label: "2026 Wrapped",
+      title: "Anas, this was our year",
+      sub: "It started with your Morphology Monday posts.",
+      credit: "A thank-you from Daniel at Forged Frameworks" },
+
+    { type: "count", theme: "dark", secs: 7,
+      label: "This year together",
+      number: 2,
+      title: "live interactive cases",
+      number2: 1,
+      title2: "case builder tool, now in your hands" },
+
+    { type: "bars", theme: "panel", secs: 8, after: 3,   /* after: seconds left once the answer is shown */
+      label: "Quick guess",
+      title: "How many countries has Morphology Monthly reached?",
+      options: ["4", "8", "12", "20"], correct: 2,
+      right: "You got it.", wrong: "Not quite.",
+      reveal: "12 nations, and counting." },
+
+    /* the nations roll through AFTER the quiz (Daniel, 8 Dec) */
+    { type: "ticker", theme: "paper", secs: 9,
+      label: "Reach",
+      title: "36 people in October",
+      sub: "Morphology Monthly went global. Here are all 12:",
+      items: ["UK", "USA", "Australia", "India", "Ireland", "Hong Kong",
+              "Ghana", "France", "Yemen", "Oman", "Palestine", "South Africa"] },
+
+    { type: "list", theme: "cyan", secs: 6, step: 450,
+      label: "This year",
+      title: "Highlights",
+      items: [
+        ["29 hotspots in October, 35 in November", ""],
+        ["November's case: built by you, on your own", ""],
+        ["4.9 out of 5 from learners", ""]
+      ] },
+
+    { type: "praise", theme: "ink", secs: 12, gap: 3200,
+      label: "What you said",
+      title: "A few kind words",
+      quotes: [
+        ["It was Dan who came up with the idea of making them fully interactive and then helped bring that vision to life.", "— Anas Nasir"],
+        ["He then created a case builder tool that lets me produce the interactive cases completely independently, which has transformed how I work.", "— Anas Nasir"],
+        ["Together we’ve turned Morphology Monthly into an interactive CPD tool now used internationally.", "— Anas Nasir"]
+      ] },
+
+    { type: "list", theme: "dark", secs: 6, step: 350,
+      label: "Next year",
+      title: "Looking ahead",
+      items: [
+        ["Any future developments, if you want support", ""]
+      ],
+      foot: "And if nothing else, I hope it keeps having the same impact across every nation it reaches." },
+
+    /* Summary poster: an "extra" (shown only when extras are on) */
+    { type: "poster", theme: "ink", secs: 12, extra: true,
+      label: "Your 2026 Wrapped",
+      title: "Only Cells × Forged Frameworks",
+      stats: [
+        ["36", "people in October"],
+        ["12", "countries"],
+        ["64", "hotspots"],
+        ["4.9", "out of 5 from learners"],
+        ["7/7", "found it more engaging"],
+        ["1", "case builder"]
+      ] },
+
+    { type: "outro", theme: "ink", secs: 0,
+      label: "Thank you",
+      title: "Thank you for a brilliant year of work together.",
+      sign: "Thanks, Daniel" }
+  ]
+};
+</script>
+<style>
+/* Only Cells brand (facts.md section 5, checked 17 Oct 2026 against the live site):
+   navy #001a4e, cyan #06b6d4, light cyan #67e8f9, dark ground #484848, light ground #f5f5f5.
+   System font stack, headings weight 800. Cyan is an accent on light grounds (text there is navy). */
+:root{
+  --navy:#001a4e; --cyan:#06b6d4; --cyan-lt:#67e8f9; --cyan-glow:#22d3ee;
+  --dark:#484848; --panel:#282828; --light:#f5f5f5;
+  --ink:var(--navy);
+  --body:ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --mono:var(--body);
+  --focus:var(--cyan-lt);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#00102f;font-family:var(--body);-webkit-tap-highlight-color:transparent}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+#stage{position:relative;width:100%;height:100%;max-width:480px;max-height:900px;overflow:hidden;overflow:clip;
+  background:var(--navy);user-select:none;-webkit-user-select:none}
+@media (min-width:600px){#stage{height:92vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}}
+#stage.on-light{--focus:var(--navy)}
+
+/* progress bars */
+#bars{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;z-index:5}
+#bars span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+#bars span i{display:block;height:100%;width:0;background:#fff}
+.on-light #bars span{background:rgba(0,26,78,.22)} .on-light #bars span i{background:var(--navy)}
+#top{position:absolute;top:calc(22px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;z-index:6}
+/* the logo is white, so on a light card it sits on a small navy chip */
+#brand{display:flex;align-items:center;border-radius:8px;padding:3px 8px 3px 6px}
+#brand img{height:24px;width:auto;display:block}
+.on-light #brand{background:var(--navy)}
+#pause{width:44px;height:44px;border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer;border-radius:50%}
+.on-light #pause{color:var(--navy)}
+#pause:focus-visible,.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* cards */
+.card{position:absolute;inset:0;padding:calc(84px + env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transition:opacity .5s ease}
+.card.show{opacity:1;visibility:visible}
+.t-ink{background:var(--navy);color:#fff}
+.t-dark{background:var(--dark);color:#fff}
+.t-cyan{background:var(--cyan);color:var(--navy)}
+.t-paper{background:var(--light);color:var(--navy)}
+.t-panel{background:var(--panel);color:#fff}
+.label{font:700 12px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px;opacity:.9}
+.t-ink .label,.t-dark .label,.t-panel .label{color:var(--cyan-lt);opacity:1}
+.t-paper .label,.t-cyan .label{color:var(--navy);opacity:1}
+h1,h2{font-weight:800;letter-spacing:-.01em;line-height:1.1}
+h1{font-size:clamp(34px,9vw,46px)} h2{font-size:clamp(26px,7vw,34px)}
+.sub{font-size:18px;line-height:1.45;margin-top:16px;opacity:.95}
+.big{font-weight:800;font-size:clamp(96px,30vw,150px);line-height:.9;letter-spacing:-.03em;color:var(--num)}
+.rule{width:56px;height:4px;border-radius:2px;background:var(--cyan);margin:22px 0}
+.t-cyan .rule{background:var(--navy)}
+.second{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+.second.in{opacity:1;transform:none}
+.big2{font-size:clamp(72px,22vw,110px)}
+.second .sub{font-size:16px}
+
+/* intro / outro */
+.logo{display:block;width:min(62vw,240px);height:auto;margin:0 auto 28px}
+.intro{text-align:center;align-items:center}
+.credit{font-size:14px;line-height:1.4;margin-top:22px;opacity:.9}
+.btn{margin-top:28px;border:0;border-radius:999px;padding:14px 28px;font:800 17px var(--body);cursor:pointer;
+  background:var(--cyan);color:var(--navy)}
+.t-paper .btn{background:var(--navy);color:#fff}
+
+/* ticker */
+.ticker{margin-top:22px;height:250px;overflow:hidden;mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent);
+  -webkit-mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
+.ticker ul{list-style:none;animation:roll 18s linear infinite}
+.ticker li{font-size:20px;font-weight:800;padding:7px 0;border-bottom:1px solid rgba(0,26,78,.15)}
+.ticker li:nth-child(3n+2){box-shadow:inset 5px 0 0 var(--cyan);padding-left:14px}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+
+/* bars (kept from the engine; not used on this page) */
+.barlist{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.bar{font-size:15px}
+.bar div{display:flex;justify-content:space-between;margin-bottom:5px}
+.bar div span:last-child{font-family:var(--mono);color:var(--cyan-lt)}
+.bar s{display:block;height:10px;border-radius:5px;background:var(--cyan);width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1);text-decoration:none}
+
+/* list */
+.items{list-style:none;margin-top:22px}
+.items li{padding:14px 0;border-top:1px solid;border-color:rgba(255,255,255,.35);
+  opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.t-paper .items li,.t-cyan .items li{border-color:rgba(0,26,78,.3)}
+.items li.in{opacity:1;transform:none}
+.items strong{display:block;font-size:20px}
+.items span{display:block;font-size:16px;line-height:1.4;margin-top:4px;opacity:.95}
+/* callout under a list: rises in after the items */
+.callout{margin-top:22px;border:2px solid rgba(255,255,255,.3);border-left:7px solid var(--cyan);border-radius:12px;
+  background:rgba(255,255,255,.06);padding:16px 18px;font-size:21px;line-height:1.4;font-weight:600;
+  opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}
+.callout.in{opacity:1;transform:none}
+.card.show > .callout{animation:none}   /* it has its own delayed entrance */
+
+/* quotes */
+blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;border-left:4px solid var(--cyan);padding-left:18px}
+.t-cyan blockquote{border-color:var(--navy)}
+.who{margin-top:16px;font:700 13px var(--body);opacity:.95}
+.praise{margin-top:20px;display:flex;flex-direction:column;gap:22px}
+.praise blockquote{font-size:18px}
+
+.outro .sign{font-size:22px;font-weight:800;margin-top:22px}
+.outro .foot{font-size:13px;margin-top:26px;opacity:.85}
+.outro .logo{width:170px;margin:0 0 22px}
+
+/* tap zones sit UNDER the cards; cards let taps through except on their own buttons
+   (the morph's clip-path traps a card's buttons in its own layer, so they cannot sit above the zones) */
+#zones{position:absolute;inset:0;display:flex;z-index:1}
+.card{pointer-events:none}
+.card.show button{pointer-events:auto}
+#zones div{height:100%} #back{flex:1} #next{flex:2}
+/* bottom navigation */
+#nav{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;z-index:7;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+#nav button{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.15);
+  color:#fff;font:700 20px var(--body);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#nav button:disabled{opacity:.3;cursor:default}
+#nav button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#count{font:700 13px var(--body);color:#fff;min-width:60px;text-align:center}
+#navmid{display:flex;align-items:center;gap:10px}
+.on-light #nav button{border-color:rgba(0,26,78,.5);background:rgba(0,26,78,.06);color:var(--navy)}
+.on-light #count{color:var(--navy)}
+.card{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+
+/* quiz */
+.guess{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.guess button{position:relative;z-index:7;min-height:52px;border-radius:12px;border:2px solid var(--cyan-lt);background:transparent;
+  color:#fff;font:800 18px var(--body);cursor:pointer;padding:8px}
+.guess button:hover,.guess button:focus-visible{background:var(--cyan);color:var(--navy);outline:none}
+.verdict{font-size:20px;font-weight:800;margin-top:16px;color:#fff;min-height:1.2em}
+.barlist[hidden],.guess[hidden]{display:none}
+.guess{max-height:220px;transition:max-height .45s ease,opacity .35s ease,transform .35s ease,margin .45s ease}
+.guess.fold{max-height:0;opacity:0;transform:scale(.96);margin-top:0;overflow:hidden}
+.verdict{transform-origin:left center}
+.verdict.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+
+/* kind words roll in one at a time: the next rolls up in, the last rolls up and out */
+.praise{position:relative;min-height:250px}
+.praise > div{position:absolute;left:0;right:0;top:0;opacity:0;transform:translateY(44px);
+  transition:opacity .55s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.praise > div.in{opacity:1;transform:none}
+.praise > div.out{opacity:0;transform:translateY(-44px)}
+.praise blockquote{font-size:20px}
+.pdots{display:flex;gap:6px;margin-top:8px}
+.pdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4);transition:background .3s,transform .3s}
+.pdots i.on{background:var(--cyan-lt);transform:scale(1.25)}
+
+/* ---- extras ---- */
+/* spark bursts (cyan) */
+.spk{position:absolute;z-index:20;pointer-events:none;border-radius:50%;box-shadow:0 0 6px rgba(103,232,249,.8)}
+/* metallic cyan sheen across the big numbers as they land */
+.card{--num:var(--cyan-lt);--sheen:#a5f3fc;--shine:#ecfeff;--head:#fff}
+.t-paper{--num:var(--navy);--sheen:var(--cyan);--shine:#ffffff;--head:var(--navy)}
+.t-cyan{--num:var(--navy);--sheen:#ffffff;--shine:#ffffff;--head:var(--navy)}
+.extras .big.landed{
+  background:linear-gradient(100deg,var(--num) 0%,var(--num) 38%,var(--sheen) 47%,var(--shine) 50%,var(--sheen) 53%,var(--num) 62%,var(--num) 100%);
+  background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:pop .45s cubic-bezier(.3,1.6,.5,1), sheen 1.6s ease .15s both}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0% 0}}
+/* the same sheen across the bold headings, once, just after the card arrives */
+.extras .card.show h1, .extras .card.show h2, .extras .card.show .items strong{
+  background:linear-gradient(100deg,var(--head) 0%,var(--head) 38%,var(--sheen) 47%,var(--shine) 50%,var(--sheen) 53%,var(--head) 62%,var(--head) 100%);
+  background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+.extras .card.show > h1, .extras .card.show > h2{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards, sheen 1.8s ease .7s both}
+.extras .card.show .intro h1, .extras .card.show .outro h2{animation:rise .6s cubic-bezier(.2,.8,.2,1) .08s backwards, sheen 1.8s ease .8s both}
+.extras .card.show .items li.in strong{animation:sheen 1.6s ease .2s both}
+/* summary poster */
+.poster{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.poster div{background:rgba(255,255,255,.09);border-radius:12px;padding:10px 12px;
+  opacity:0;transform:translateY(14px) scale(.96);transition:opacity .45s ease,transform .5s cubic-bezier(.3,1.4,.5,1)}
+.poster div.in{opacity:1;transform:none}
+.poster em{font-style:normal}
+.poster b{display:block;font:800 26px/1.1 var(--body)}
+.poster div:nth-child(odd) b{color:var(--cyan-lt)}
+.poster span{display:block;font-size:13px;line-height:1.3;margin-top:3px;opacity:.95}
+
+/* ---- background motif: wavy contour lines drifting slowly (the Only Cells site motif) ---- */
+.card::before{content:"";position:absolute;inset:-60px;z-index:-1;pointer-events:none;background:currentColor;opacity:.07;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M0 20 Q15 8 30 20 T60 20' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M0 48 Q15 36 30 48 T60 48' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/60px 60px repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M0 20 Q15 8 30 20 T60 20' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M0 48 Q15 36 30 48 T60 48' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/60px 60px repeat;
+  animation:drift 40s linear infinite}
+.t-paper::before{opacity:.06}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(60px,-60px)}}
+
+/* ---- micro interactions ---- */
+/* card morph: the new card grows as a circle from the side you tapped */
+.card{--ox:85%;--oy:50%;clip-path:circle(0% at var(--ox) var(--oy));
+  transition:clip-path .75s cubic-bezier(.65,0,.35,1),opacity .01s linear .75s,visibility 0s linear .75s}
+.card.show{clip-path:circle(150% at var(--ox) var(--oy));z-index:3;
+  transition:clip-path .75s cubic-bezier(.65,0,.35,1),opacity 0s,visibility 0s}
+.card.leaving{opacity:1;visibility:visible;clip-path:circle(150% at 50% 50%);z-index:2;transition:none}
+/* contents rise in after the morph */
+/* "backwards", not "both": a finished animation must not hold transform, or hover/press can't move the buttons */
+.card.show > *, .card.show .intro > *, .card.show .outro > *{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards}
+.card.show > :nth-child(2), .card.show .intro > :nth-child(2), .card.show .outro > :nth-child(2){animation-delay:.08s}
+.card.show > :nth-child(3), .card.show .intro > :nth-child(3), .card.show .outro > :nth-child(3){animation-delay:.16s}
+.card.show > :nth-child(4), .card.show .intro > :nth-child(4), .card.show .outro > :nth-child(4){animation-delay:.24s}
+.card.show > :nth-child(n+5), .card.show .intro > :nth-child(n+5), .card.show .outro > :nth-child(n+5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.card.show > .second, .card.show > .callout{animation:none}   /* these have their own delayed entrance */
+/* numbers land with a little pop */
+.big.landed{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+/* buttons: lift on hover, press in on tap */
+.btn,#nav button,.guess button{transition:transform .15s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.btn:active{transform:scale(.95);box-shadow:none}
+#nav button:not(:disabled):hover{background:rgba(255,255,255,.18);border-color:#fff;transform:scale(1.06)}
+.on-light #nav button:not(:disabled):hover{background:rgba(0,26,78,.14);border-color:var(--navy)}
+#nav button:not(:disabled):active{transform:scale(.9)}
+.guess button:hover{transform:translateY(-2px)}
+.guess button:active{transform:scale(.95)}
+.guess button.right{background:var(--cyan);color:var(--navy);border-color:#fff;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.guess button.wrong{opacity:.6;animation:shake .4s ease}
+.guess.done button:not(.right):not(.wrong){opacity:.5}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.barlist:not([hidden]){animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+#pause.flip{animation:pop .35s ease}
+
+@media (prefers-reduced-motion:reduce){
+  .card,.card.show{clip-path:none;transition:opacity .2s}
+  .card.show > *, .card.show .intro > *, .card.show .outro > *, .big.landed, .guess button, .barlist:not([hidden]){animation:none!important}
+  .btn,#nav button,.guess button{transform:none!important}
+  .card::before{animation:none}
+  .extras .card.show .items li.in strong{animation:none}
+  .poster div{transition:none}
+  .card,.items li,.bar s,.callout{transition:none}
+  .ticker ul{animation:none}
+  .ticker{height:auto;mask-image:none;-webkit-mask-image:none}
+  .ticker li:nth-child(n+9){display:none}
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-roledescription="story" aria-label="Only Cells 2026 Wrapped">
+  <div id="bars" aria-hidden="true"></div>
+  <div id="top">
+    <div id="brand"><img src="onlycells-logo.webp" alt="Only Cells"></div>
+  </div>
+  <div id="cards" aria-live="polite"></div>
+  <div id="zones" aria-hidden="true"><div id="back"></div><div id="next"></div></div>
+  <nav id="nav" aria-label="Story controls">
+    <button id="prevBtn" type="button" aria-label="Previous card">‹</button>
+    <div id="navmid">
+      <button id="pause" type="button" aria-label="Pause">❚❚</button>
+      <button id="mute" type="button" aria-label="Mute">🔊</button>
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <button id="nextBtn" type="button" aria-label="Next card">›</button>
+  </nav>
+</main>
+<script>
+(function(){
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stage = document.getElementById("stage"), host = document.getElementById("cards"),
+        barsEl = document.getElementById("bars"), pauseBtn = document.getElementById("pause"),
+        prevBtn = document.getElementById("prevBtn"), nextBtn = document.getElementById("nextBtn"),
+        countEl = document.getElementById("count");
+  /* The frame never scrolls: a focused button could shift it on desktop (found 8 Dec 2026). */
+  stage.addEventListener("scroll", () => { if (stage.scrollTop || stage.scrollLeft) { stage.scrollTop = 0; stage.scrollLeft = 0; } });
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  /* EXTRAS (sparks, metallic shine, summary poster). On (Daniel kept them, 8 Dec 2026); ?extras=0 turns them off. */
+  const qp = new URLSearchParams(location.search);
+  const EXTRAS = qp.get("extras") !== "0";
+  stage.classList.toggle("extras", EXTRAS);
+  const cards = DATA.cards.filter(c => EXTRAS || !c.extra);
+
+  function render(c){
+    const L = `<p class="label">${esc(c.label)}</p>`;
+    switch(c.type){
+      case "intro": return `<div class="intro" style="display:flex;flex-direction:column;align-items:center">
+        <img class="logo" src="onlycells-logo.webp" alt="Only Cells">
+        ${L}<h1>${esc(c.title)}</h1><p class="sub">${esc(c.sub)}</p>
+        <button class="btn" type="button" data-start>Start</button>${c.credit?`<p class="credit">${esc(c.credit)}</p>`:""}</div>`;
+      case "count": return `${L}<div class="big" data-count="${c.number}">0</div><h2 style="margin-top:10px">${esc(c.title)}</h2>
+        ${c.number2 ? `<div class="second"><div class="rule"></div><div class="big big2" data-count="${c.number2}" data-delay="2600">0</div>
+          <h2 style="margin-top:10px">${esc(c.title2)}</h2>${c.sub2?`<p class="sub">${esc(c.sub2)}</p>`:""}</div>`
+        : `<div class="rule"></div><p class="sub">${esc(c.sub)}</p>`}`;
+      case "ticker": { const reps = Math.max(1, Math.ceil(10/c.items.length)), all = [].concat(...Array.from({length:reps}, ()=>c.items));   /* repeat short lists so the roll never runs empty */
+        const li = all.map(i=>`<li>${esc(i)}</li>`).join(""), dur = Math.round(all.length*0.9);
+        return `${L}<h1>${esc(c.title)}</h1><p class="sub">${esc(c.sub)}</p><div class="ticker"><ul style="animation-duration:${dur}s">${li}${reduce?"":li}</ul></div>`; }
+      case "bars": if (c.options){   /* plain quiz: pick an option, see the reveal line */
+        const g = c.options.map((o,k)=>`<button type="button" data-guess="${k}">${esc(o)}</button>`).join("");
+        return `${L}<h2>${esc(c.title)}</h2><div class="guess">${g}</div><p class="verdict" aria-live="polite"></p>`; }
+        { const max = Math.max(...c.bars.map(b=>b[1]));
+        const b = c.bars.map(([n,v])=>`<div class="bar"><div><span>${esc(n)}</span><span class="bv" data-v="${v}">0</span></div><s data-w="${Math.round(v/max*100)}"></s></div>`).join("");
+        const order = [1,0,3,2].filter(k=>k<c.bars.length);   /* answer is never first */
+        const g = order.map(k=>`<button type="button" data-guess="${k}">${esc(c.bars[k][0])}</button>`).join("");
+        return `${L}<div class="big" data-count="${c.number}">0</div><h2 style="margin-top:10px">${esc(c.title)}</h2><p class="sub">${esc(c.sub)}</p>
+          <div class="guess">${g}</div><p class="verdict" aria-live="polite"></p><div class="barlist" hidden>${b}</div>`; }
+      case "list": return `${L}<h2>${esc(c.title)}</h2>${c.sub?`<p class="sub">${esc(c.sub)}</p>`:""}<ul class="items">${
+        c.items.map(([a,b])=>`<li><strong>${esc(a)}</strong>${b?`<span>${esc(b)}</span>`:""}</li>`).join("")}</ul>${c.foot?`<p class="callout">${esc(c.foot)}</p>`:""}`;
+      case "quote": return `${L}<blockquote>${esc(c.quote)}</blockquote><p class="who">${esc(c.who)}</p>`;
+      case "praise": return `${L}<h2>${esc(c.title)}</h2><div class="praise">${
+        c.quotes.map(([q,w])=>`<div><blockquote>${esc(q)}</blockquote><p class="who">${esc(w)}</p></div>`).join("")}</div>
+        <div class="pdots" aria-hidden="true">${c.quotes.map(()=>"<i></i>").join("")}</div>`;
+      case "poster": return `${L}<h2>${esc(c.title)}</h2>
+        <div class="poster">${c.stats.map(([v,t])=>{
+          const m = String(v).match(/^(\d+(?:\.\d+)?)(.*)$/);   // numbers count up; words (March, Key points) just appear
+          const val = m ? `<b><em data-n="${m[1]}">0</em>${esc(m[2])}</b>` : `<b>${esc(v)}</b>`;
+          return `<div>${val}<span>${esc(t)}</span></div>`; }).join("")}</div>`;
+      case "outro": return `<div class="outro"><img class="logo" src="onlycells-logo.webp" alt="Only Cells">
+        ${L}<h2>${esc(c.title)}</h2><p class="sign">${esc(c.sign)}</p>
+        <button class="btn" type="button" data-replay>Watch again</button>${c.foot?`<p class="foot">${esc(c.foot)}</p>`:""}</div>`;
+    }
+  }
+
+  const els = cards.map((c,i)=>{
+    const d = document.createElement("section");
+    d.className = `card t-${c.theme}`; d.innerHTML = render(c);
+    d.setAttribute("aria-label", `Card ${i+1} of ${cards.length}`);
+    host.appendChild(d); return d;
+  });
+  const fills = cards.map(()=>{ const s=document.createElement("span"), i=document.createElement("i"); s.appendChild(i); barsEl.appendChild(s); return i; });
+
+  let idx = 0, started = false, paused = false, waiting = false, t0 = 0, elapsed = 0, raf = 0, timers = [];
+  const clearTimers = ()=>{ timers.forEach(clearTimeout); timers = []; };
+
+  function countUp(node, to, dur, delay){
+    if (reduce){ node.textContent = to; return; }
+    node.textContent = "0";
+    timers.push(setTimeout(()=>{
+      const s = performance.now();
+      const dec = (String(to).split(".")[1]||"").length;
+      const step = now => { const p = Math.min(1,(now-s)/dur), v = to*(1-Math.pow(1-p,3)); node.textContent = dec ? v.toFixed(dec) : Math.round(v); if (p<1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }, delay));
+  }
+
+  /* ---------- extras: cyan spark burst from a point (element or x,y inside the stage) ---------- */
+  function sparks(from, count){
+    if (!EXTRAS || reduce) return;
+    if ((count||26) >= 20) sfx.sparkle(); else sfx.land();
+    const sr = stage.getBoundingClientRect();
+    let x, y;
+    if (from instanceof Element){ const r = from.getBoundingClientRect(); x = r.left + r.width/2 - sr.left; y = r.top + r.height/2 - sr.top; }
+    else { x = from[0]; y = from[1]; }
+    const cols = ["#06b6d4","#67e8f9","#a5f3fc","#ffffff","#22d3ee","#001a4e"];
+    for (let i=0;i<(count||26);i++){
+      const s = document.createElement("i"); s.className = "spk";
+      const a = Math.random()*Math.PI*2, d = 50 + Math.random()*110, sz = 3 + Math.random()*5;
+      s.style.cssText = `left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:${cols[i%cols.length]}`;
+      if (i % 3 === 0) s.style.borderRadius = "1px";   // a few square chips
+      stage.appendChild(s);
+      const dx = Math.cos(a)*d, dy = Math.sin(a)*d;
+      s.animate([
+        { transform:"translate(-50%,-50%) scale(1)", opacity:1 },
+        { transform:`translate(calc(-50% + ${dx*.7}px), calc(-50% + ${dy*.7}px)) scale(1)`, opacity:1, offset:.55 },
+        { transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy+40}px)) scale(.3)`, opacity:0 }   // a little gravity
+      ], { duration: 900 + Math.random()*500, easing:"cubic-bezier(.2,.7,.4,1)" }).onfinish = () => s.remove();
+    }
+  }
+
+  function animate(el, c){
+    if (EXTRAS && !reduce){
+      // last card: a finale of bursts from several places, one after another
+      if (c.type === "outro"){
+        const sr = () => stage.getBoundingClientRect();
+        const spots = [
+          [el.querySelector("h2"), 36, 700], [el.querySelector(".logo"), 30, 1200], [el.querySelector(".sign"), 40, 1700],
+          [()=>[sr().width*.15, sr().height*.3], 26, 2300], [()=>[sr().width*.85, sr().height*.25], 26, 2650],
+          [()=>[sr().width*.5, sr().height*.15], 30, 3000], [el.querySelector("[data-replay]"), 24, 3500]
+        ];
+        spots.forEach(([at, n, ms])=>timers.push(setTimeout(()=>sparks(typeof at === "function" ? at() : at, n), ms)));
+      }
+    }
+    // poster: tiles appear one after another, each number counting up as it lands
+    const ptiles = [...el.querySelectorAll(".poster > div")];
+    ptiles.forEach((t,k)=>{
+      t.classList.remove("in"); const n = t.querySelector("[data-n]"); if (n) n.textContent = reduce ? n.dataset.n : "0";
+      timers.push(setTimeout(()=>{
+        t.classList.add("in");
+        if (n) countUp(n, +n.dataset.n, 900, 150);
+        timers.push(setTimeout(()=>sparks(t, 10), 350));              // a little puff as each tile lands
+        if (k === ptiles.length-1){                                   // then a big finish from three places
+          const sr = stage.getBoundingClientRect();
+          timers.push(setTimeout(()=>sparks(el.querySelector("h2"), 36), 900));
+          timers.push(setTimeout(()=>sparks([sr.width*.12, sr.height*.55], 28), 1150));
+          timers.push(setTimeout(()=>sparks([sr.width*.88, sr.height*.55], 28), 1400));
+        }
+      }, reduce ? 0 : 600 + k*700));
+    });
+    // kind words: one at a time, in order
+    const qs = [...el.querySelectorAll(".praise > div")], dots = [...el.querySelectorAll(".pdots i")];
+    qs.forEach(q=>q.classList.remove("in","out")); dots.forEach(d=>d.classList.remove("on"));
+    qs.forEach((q,k)=>timers.push(setTimeout(()=>{
+      if (k > 0){ qs[k-1].classList.remove("in"); qs[k-1].classList.add("out"); dots[k-1].classList.remove("on"); }
+      q.classList.add("in"); dots[k].classList.add("on");
+    }, 500 + k*(c.gap||3500))));
+    el.querySelectorAll("[data-count]").forEach(n=>{
+      const target = +n.dataset.count, delay = +(n.dataset.delay || 0);
+      const wrap = n.closest(".second");
+      if (reduce){ n.textContent = target; if (wrap) wrap.classList.add("in"); return; }
+      n.textContent = "0"; n.classList.remove("landed"); if (wrap) wrap.classList.remove("in");
+      timers.push(setTimeout(()=>{
+        if (wrap) wrap.classList.add("in");
+        const start = performance.now(), dur = 1400;
+        const step = now => { const p = Math.min(1,(now-start)/dur); n.textContent = Math.round(target*(1-Math.pow(1-p,3)));
+          if(p<1) requestAnimationFrame(step); else n.classList.add("landed"); };
+        requestAnimationFrame(step);
+      }, delay));
+    });
+    // guess card: reset to the question each time it is shown
+    const gl = el.querySelector(".guess");
+    if (gl){ gl.hidden = false; gl.classList.remove("done","fold"); el.querySelectorAll(".bv").forEach(v=>v.textContent="0"); gl.querySelectorAll("button").forEach(b=>{ b.className=""; b.disabled=false; });
+      el.querySelector(".verdict").textContent = "";
+      const bl = el.querySelector(".barlist"); if (bl){ bl.hidden = true; bl.querySelectorAll("s").forEach(s=>s.style.width="0"); } }
+    el.querySelectorAll(".items li").forEach((li,k)=>{ li.classList.remove("in"); timers.push(setTimeout(()=>li.classList.add("in"), reduce?0:300+k*(c.step||900))); });
+    const co = el.querySelector(".callout");   // a callout rises in once the items are all in
+    if (co){ co.classList.remove("in"); const nIt = el.querySelectorAll(".items li").length; timers.push(setTimeout(()=>co.classList.add("in"), reduce?0:300+nIt*(c.step||900)+300)); }
+  }
+
+  /* ---------- SOUND: music + interaction effects ----------
+     Music: Daniel's Clipchamp exports (licence: used inside his own finished project, never offered as a download).
+     ?track=panic (default) or ?track=night. cycle/offset measured from each file: card changes wait for the
+     next cycle boundary so they land on the music. Effects are synthesised here (no files, no licence). */
+  /* Panic House (Daniel's pick, 8 Dec 2026), quiet under the effects. */
+  const TR = { src:"panic-house.m4a", cycle:1.579, offset:0.555 };
+  const VOL = .12;
+  const music = new Audio(TR.src); music.preload = "auto"; music.volume = VOL;
+  let muted = false, ac = null, master = null, fadeT = 0, lastPos = null;
+  const muteBtn = document.getElementById("mute");
+  function audioCtx(){
+    if (!ac){ try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .25;   /* effects at half (Daniel: they jumped out over the music) */ master.connect(ac.destination); } catch(e){ return null; } }
+    if (ac.state === "suspended") ac.resume();
+    return ac;
+  }
+  function tone(freq, dur, type, vol, slideTo, delay){
+    const a = audioCtx(); if (!a || muted) return;
+    const t = a.currentTime + (delay||0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+  }
+  function noise(dur, from, to, vol){
+    const a = audioCtx(); if (!a || muted) return;
+    const t = a.currentTime, n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate*dur, a.sampleRate), d = b.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    const f = a.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol||.15, t + dur*.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.buffer = b; n.connect(f); f.connect(g); g.connect(master); n.start(t);
+  }
+  const sfx = {
+    tap:     () => tone(880, .06, "sine", .12),
+    whoosh:  () => noise(.32, 500, 2600, .12),
+    right:   () => { tone(1046.5, .18, "triangle", .2); tone(1568, .32, "triangle", .2, null, .1); },
+    wrong:   () => tone(180, .22, "sine", .22, 95),
+    sparkle: () => { for (let i=0;i<5;i++) tone(2200 + Math.random()*1800, .07, "sine", .05, null, i*.045); },
+    land:    () => tone(523.25, .12, "triangle", .1)
+  };
+  function musicOn(){ return started && !music.paused && !music.ended; }
+  function startMusic(){
+    clearInterval(fadeT); music.volume = VOL; music.muted = muted;
+    try { music.currentTime = 0; } catch(e){}
+    music.play().catch(()=>{});
+  }
+  function fadeMusic(ms){
+    clearInterval(fadeT); const step = VOL / (ms/100);
+    fadeT = setInterval(()=>{ music.volume = Math.max(0, music.volume - step); if (music.volume <= 0){ clearInterval(fadeT); music.pause(); } }, 100);
+  }
+  muteBtn.addEventListener("click", ()=>{
+    muted = !muted; music.muted = muted;
+    muteBtn.textContent = muted ? "🔇" : "🔊"; muteBtn.setAttribute("aria-label", muted ? "Sound on" : "Mute");
+    if (!muted) sfx.tap();
+  });
+
+  const ORIGINS = [["50%","50%"],["92%","8%"],["8%","92%"],["50%","100%"],["92%","92%"],["8%","8%"],["50%","0%"],["100%","50%"],["0%","50%"]];
+  let leaveT = 0;
+  function show(i){
+    clearTimers();
+    const prev = idx;
+    idx = Math.max(0, Math.min(cards.length-1, i));
+    if (prev !== idx){
+      // morph: each card grows from its own spot, so no two transitions look the same
+      const o = ORIGINS[idx % ORIGINS.length];
+      els[idx].style.setProperty("--ox", o[0]); els[idx].style.setProperty("--oy", o[1]);
+      els.forEach(e=>e.classList.remove("leaving"));
+      els[prev].classList.add("leaving");
+      clearTimeout(leaveT); leaveT = setTimeout(()=>els[prev].classList.remove("leaving"), 800);
+      if (started) sfx.whoosh();
+    }
+    lastPos = null;
+    if (cards[idx].type === "outro" && musicOn()) timers.push(setTimeout(()=>fadeMusic(6000), 4000));   // let the music bow out
+    els.forEach((e,k)=>e.classList.toggle("show", k===idx));
+    fills.forEach((f,k)=>f.style.width = k<idx ? "100%" : "0");
+    stage.classList.toggle("on-light", cards[idx].theme === "paper" || cards[idx].theme === "cyan");
+    animate(els[idx], cards[idx]);
+    elapsed = 0; t0 = performance.now();
+    waiting = cards[idx].type === "bars";   // the guess card waits for an answer
+    countEl.textContent = idx === 0 ? "" : `${idx} / ${cards.length-1}`;
+    prevBtn.disabled = idx === 0; nextBtn.disabled = idx === cards.length-1;
+    const btn = els[idx].querySelector("button"); if (btn && document.activeElement && document.activeElement !== document.body) btn.focus({preventScroll:true});
+  }
+
+  function tick(now){
+    const c = cards[idx];
+    if (started && !paused && !waiting && c.secs){
+      const total = elapsed + (now - t0);
+      const p = Math.min(1, total/(c.secs*1000));
+      fills[idx].style.width = (p*100)+"%";
+      if (p >= 1){
+        // with music on, hold until the next musical cycle starts, so the change lands on the beat
+        if (musicOn()){
+          const pos = (((music.currentTime - TR.offset) % TR.cycle) + TR.cycle) % TR.cycle;
+          if (lastPos !== null && pos < lastPos){ lastPos = null; next(); } else lastPos = pos;
+        } else next();
+      }
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function next(){ if (idx < cards.length-1) show(idx+1); else { fills[idx].style.width="100%"; } }
+  function back(){ show(idx-1); }
+  function setPaused(v){
+    if (v === paused) return;
+    if (v){ elapsed += performance.now() - t0; } else { t0 = performance.now(); }
+    pauseBtn.classList.remove("flip"); void pauseBtn.offsetWidth; pauseBtn.classList.add("flip");
+    paused = v; pauseBtn.textContent = v ? "▶" : "❚❚"; pauseBtn.setAttribute("aria-label", v ? "Play" : "Pause");
+    stage.querySelectorAll(".ticker ul").forEach(u=>u.style.animationPlayState = v?"paused":"running");
+    if (started){ if (v) music.pause(); else if (!music.ended && music.volume > 0) music.play().catch(()=>{}); }
+  }
+  function start(){ audioCtx(); started = true; setPaused(false); startMusic(); sfx.tap(); show(1); }
+
+  // intro: Start begins the story; the first card does not auto-advance
+  stage.addEventListener("click", e=>{
+    if (e.target.closest("[data-start]")){ start(); return; }
+    if (e.target.closest("[data-replay]")){ clearInterval(fadeT); music.pause(); sfx.tap(); show(0); started = false; return; }
+    const g = e.target.closest("[data-guess]");
+    if (g && !g.disabled){
+      const el = els[idx], c = cards[idx], pick = +g.dataset.guess;
+      const gl = el.querySelector(".guess");
+      if (c.options){   /* plain quiz: show right/wrong and the reveal, keep the buttons on screen */
+        gl.classList.add("done");
+        gl.querySelectorAll("button").forEach(b=>{ b.disabled = true; if (+b.dataset.guess === c.correct) b.classList.add("right"); });
+        if (pick !== c.correct){ g.classList.add("wrong"); sfx.wrong(); } else { sfx.right(); sparks(g, 30); }
+        const vd = el.querySelector(".verdict");
+        vd.textContent = `${pick === c.correct ? c.right : c.wrong} ${c.reveal}`;
+        vd.classList.remove("pop"); void vd.offsetWidth; vd.classList.add("pop");
+        timers.push(setTimeout(()=>{ waiting = false; elapsed = Math.max(0, (c.secs - (c.after || c.secs)) * 1000); t0 = performance.now(); nextBtn.focus({preventScroll:true}); }, reduce ? 0 : 1300));
+        return;
+      }
+      const top = c.bars[0];
+      // show right/wrong on the buttons first, then morph into the bars
+      gl.classList.add("done");
+      gl.querySelectorAll("button").forEach(b=>{ b.disabled = true; if (+b.dataset.guess === 0) b.classList.add("right"); });
+      if (pick !== 0){ g.classList.add("wrong"); sfx.wrong(); }
+      else { sfx.right(); sparks(g, 30); }
+      const vd = el.querySelector(".verdict");
+      vd.textContent = pick === 0
+        ? `${c.right} ${top[0]}: ${top[1]} of them.`
+        : `${c.wrong} ${top[0]}: ${top[1]} of them.`;
+      vd.classList.remove("pop"); void vd.offsetWidth; vd.classList.add("pop");
+      // 1) hold so they see right/wrong  2) fold the buttons away  3) bars rise, fill and count up together
+      timers.push(setTimeout(()=>{
+        gl.classList.add("fold");
+        timers.push(setTimeout(()=>{
+          gl.hidden = true;
+          const bl = el.querySelector(".barlist"); bl.hidden = false;
+          bl.querySelectorAll("s").forEach((s,k)=>timers.push(setTimeout(()=>s.style.width = s.dataset.w+"%", reduce?0:150+k*220)));
+          bl.querySelectorAll(".bv").forEach((v,k)=>countUp(v, +v.dataset.v, 1100, reduce?0:150+k*220));
+          // they've already read this card, so only a short hold before moving on
+          waiting = false; elapsed = Math.max(0, (c.secs - (c.after || c.secs)) * 1000); t0 = performance.now();
+          nextBtn.focus({preventScroll:true});
+        }, reduce ? 0 : 450));
+      }, reduce ? 0 : 1300));
+    }
+  });
+  prevBtn.addEventListener("click", ()=>{ sfx.tap(); back(); });
+  nextBtn.addEventListener("click", ()=>{ if (started){ sfx.tap(); next(); } else start(); });
+  const zoneBack = document.getElementById("back"), zoneNext = document.getElementById("next");
+  let holdT = 0, held = false;
+  function down(){ held = false; holdT = setTimeout(()=>{ held = true; setPaused(true); }, 280); }
+  function up(dir){ clearTimeout(holdT); if (held){ setPaused(false); return; } if (!started){ start(); return; } sfx.tap(); dir < 0 ? back() : next(); }
+  [[zoneBack,-1],[zoneNext,1]].forEach(([z,dir])=>{
+    z.addEventListener("pointerdown", e=>{ e.preventDefault(); down(); });
+    z.addEventListener("pointerup", ()=>up(dir));
+    z.addEventListener("pointerleave", ()=>{ clearTimeout(holdT); if (held){ setPaused(false); held=false; } });
+  });
+  // keep buttons clickable above the tap zones
+  document.querySelectorAll(".btn").forEach(b=>{ b.style.position="relative"; b.style.zIndex="7"; });
+  pauseBtn.addEventListener("click", ()=>{ sfx.tap(); setPaused(!paused); });
+  document.addEventListener("keydown", e=>{
+    if (e.key === "ArrowRight"){ started ? next() : start(); }
+    else if (e.key === "ArrowLeft"){ back(); }
+    else if (e.key === " " && !(e.target instanceof HTMLButtonElement)){ e.preventDefault(); setPaused(!paused); }
+  });
+  document.addEventListener("visibilitychange", ()=>{ if (document.hidden) setPaused(true); });
+
+  show(0);
+  raf = requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
