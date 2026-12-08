@@ -125,7 +125,7 @@ const DATA = {
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#1b2631;font-family:var(--body);-webkit-tap-highlight-color:transparent}
 body{display:flex;align-items:center;justify-content:center;overflow:hidden}
-#stage{position:relative;width:100%;height:100%;max-width:480px;max-height:900px;overflow:hidden;
+#stage{position:relative;width:100%;height:100%;max-width:480px;max-height:900px;overflow:hidden;overflow:clip;
   background:var(--ink);user-select:none;-webkit-user-select:none}
 @media (min-width:600px){#stage{height:92vh;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}}
 
@@ -424,6 +424,8 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
         barsEl = document.getElementById("bars"), pauseBtn = document.getElementById("pause"),
         prevBtn = document.getElementById("prevBtn"), nextBtn = document.getElementById("nextBtn"),
         countEl = document.getElementById("count");
+  /* The frame never scrolls: a focused button could shift it on desktop (found 8 Dec 2026). */
+  stage.addEventListener("scroll", () => { if (stage.scrollTop || stage.scrollLeft) { stage.scrollTop = 0; stage.scrollLeft = 0; } });
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   /* EXTRAS (sparks, metallic shine, summary poster). On (Daniel kept them, 8 Dec 2026); ?extras=0 turns them off. */
   const qp = new URLSearchParams(location.search);
@@ -811,7 +813,7 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
     waiting = cards[idx].type === "bars";   // the guess card waits for an answer
     countEl.textContent = idx === 0 ? "" : `${idx} / ${cards.length-1}`;
     prevBtn.disabled = idx === 0; nextBtn.disabled = idx === cards.length-1;
-    const btn = els[idx].querySelector("button"); if (btn && document.activeElement && document.activeElement !== document.body) btn.focus();
+    const btn = els[idx].querySelector("button"); if (btn && document.activeElement && document.activeElement !== document.body) btn.focus({preventScroll:true});
   }
 
   function tick(now){
@@ -870,7 +872,7 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
           bl.querySelectorAll(".bv").forEach((v,k)=>countUp(v, +v.dataset.v, 1100, reduce?0:150+k*220));
           // they've already read this card, so only a short hold before moving on
           waiting = false; elapsed = Math.max(0, (c.secs - (c.after || c.secs)) * 1000); t0 = performance.now();
-          nextBtn.focus();
+          nextBtn.focus({preventScroll:true});
         }, reduce ? 0 : 450));
       }, reduce ? 0 : 1300));
     }
