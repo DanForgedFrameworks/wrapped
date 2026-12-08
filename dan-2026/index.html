@@ -41,7 +41,7 @@ const DATA = {
               "Medical education", "Oncology", "Diabetes", "Neurology", "Dermatology",
               "Haematology CPD", "Laboratory quality and diagnostics"] },
 
-    { type: "bars", theme: "terminal", secs: 7, after: 1.5,   /* after: seconds left once the answer is shown */
+    { type: "bars", auto: 5, theme: "terminal", secs: 7, after: 1.5,   /* after: seconds left once the answer is shown */
       label: "Quick guess",
       title: "How many code commits did I make this year?",
       options: ["300", "700", "1,280", "2,000"], correct: 2,
@@ -263,6 +263,10 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
 /* quiz countdown: one big number counts down under the buttons, the reveal line sits under it */
 .cd{font-size:clamp(64px,20vw,96px);margin-top:14px;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
 .cd.in{opacity:1;transform:none}
+/* guess-along quiz (for a screen recording): a 5-second countdown, then the answer shows by itself */
+.ac{font-size:clamp(64px,20vw,96px);margin-top:14px;opacity:0;transition:opacity .3s}
+.ac.in{opacity:1}
+.ac[hidden]{display:none}
 .cd + .verdict{margin-top:8px}
 /* a card with round rows carries more, so its numbers sit a little smaller and tighter (fits 760x768 and 375x812) */
 .dense .big{font-size:clamp(64px,19vw,92px)}
@@ -425,6 +429,9 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
   .ticker{height:auto;mask-image:none;-webkit-mask-image:none}
   .ticker li:nth-child(n+9){display:none}
 }
+/* recording mode (?rec=1): a clean film for screen recording, no controls */
+.rec #nav,.rec [data-start]{visibility:hidden}
+.rec,.rec *{cursor:none!important}
 </style>
 </head>
 <body>
@@ -459,6 +466,9 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
   const qp = new URLSearchParams(location.search);
   const EXTRAS = qp.get("extras") !== "0";
   stage.classList.toggle("extras", EXTRAS);
+  /* REC: ?rec=1 is the version to screen-record (added 8 Dec 2026). Tap once to start. */
+  const REC = qp.get("rec") === "1";
+  stage.classList.toggle("rec", REC);
   const cards = DATA.cards.filter(c => EXTRAS || !c.extra);
 
   function roundsHtml(rs){ const max = Math.max(...rs.map(r=>r[1]));
@@ -496,7 +506,7 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
         <p class="sub tl-sub" style="margin-top:8px;font-size:16px">${esc(c.sub)}</p>`;
       case "bars": if (c.options){   /* plain quiz: pick an option, see the reveal line */
         const g = c.options.map((o,k)=>`<button type="button" data-guess="${k}">${esc(o)}</button>`).join("");
-        return `${L}<h2>${esc(c.title)}</h2><div class="guess">${g}</div>${c.countdown ? `<div class="big cd" data-cd="${c.countdown[0]}" aria-hidden="true">${c.countdown[0]}</div>` : ""}<p class="verdict" aria-live="polite"></p>`; }
+        return `${L}<h2>${esc(c.title)}</h2><div class="guess">${g}</div>${c.countdown ? `<div class="big cd" data-cd="${c.countdown[0]}" aria-hidden="true">${c.countdown[0]}</div>` : ""}${c.auto ? `<div class="big ac" aria-hidden="true">${c.auto}</div>` : ""}<p class="verdict" aria-live="polite"></p>`; }
         { const max = Math.max(...c.bars.map(b=>b[1]));
         const b = c.bars.map(([n,v])=>`<div class="bar"><div><span>${esc(n)}</span><span class="bv" data-v="${v}">0</span></div><s data-w="${Math.round(v/max*100)}"></s></div>`).join("");
         const order = [1,0,3,2].filter(k=>k<c.bars.length);   /* answer is never first */
@@ -518,7 +528,7 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
           return `<div>${val}<span>${esc(t)}</span></div>`; }).join("")}</div>`;
       case "outro": return `<div class="outro"><video class="logo-vid" src="logo-animated.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
         ${L}<h2>${esc(c.title)}</h2><p class="sign">${esc(c.sign)}</p>
-        <button class="btn" type="button" data-replay>Watch again</button><p class="foot">${esc(c.foot)}</p></div>`;
+        <p class="foot">${esc(c.foot)}</p></div>`;
     }
   }
 
@@ -541,7 +551,18 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
      Nothing is scaled with a transform, so text and dots never stretch. */
   const MONTHS = "January February March April May June July August September October November December".split(" ");
   const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
-  let tlToken = 0, cdToken = 0;
+  let tlToken = 0, cdToken = 0, acToken = 0;
+  // guess-along quiz: nobody taps on a recording, so after the countdown the answer shows by itself
+  function autoReveal(el, c){
+    const gl = el.querySelector(".guess"); if (!gl || gl.classList.contains("done")) return;
+    gl.classList.add("done");
+    gl.querySelectorAll("button").forEach(b=>{ b.disabled = true; if (+b.dataset.guess === c.correct){ b.classList.add("right"); sparks(b, 30); } });
+    sfx.right();
+    const ac = el.querySelector(".ac"); if (ac) ac.hidden = true;
+    const vd = el.querySelector(".verdict"); vd.textContent = `${c.autoLead || "The answer:"} ${c.reveal}`;
+    vd.classList.remove("pop"); void vd.offsetWidth; vd.classList.add("pop");
+    timers.push(setTimeout(()=>{ waiting = false; elapsed = Math.max(0, (c.secs - (c.after || c.secs)) * 1000); t0 = performance.now(); }, reduce ? 0 : 1300));
+  }
   function runTimeline(el, c){
     const token = ++tlToken;
     const svg = el.querySelector(".tl"), fm = el.querySelector(".fm"), fn = el.querySelector(".fn"),
@@ -694,7 +715,7 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
         const spots = [
           [el.querySelector("h2"), 36, 700], [el.querySelector(".logo-vid"), 30, 1200], [el.querySelector(".sign"), 40, 1700],
           [()=>[sr().width*.15, sr().height*.3], 26, 2300], [()=>[sr().width*.85, sr().height*.25], 26, 2650],
-          [()=>[sr().width*.5, sr().height*.15], 30, 3000], [el.querySelector("[data-replay]"), 24, 3500]
+          [()=>[sr().width*.5, sr().height*.15], 30, 3000], [el.querySelector("h2"), 24, 3500]
         ];
         spots.forEach(([at, n, ms])=>timers.push(setTimeout(()=>sparks(typeof at === "function" ? at() : at, n), ms)));
       }
@@ -756,6 +777,10 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
     const gl = el.querySelector(".guess");
     if (gl){ gl.hidden = false; gl.classList.remove("done","fold"); el.querySelectorAll(".bv").forEach(v=>v.textContent="0"); gl.querySelectorAll("button").forEach(b=>{ b.className=""; b.disabled=false; });
       el.querySelector(".verdict").textContent = "";
+      if (c.options && c.auto){ const ac = el.querySelector(".ac"), tok = ++acToken; ac.hidden = false; ac.textContent = c.auto; ac.classList.add("in");
+        el.querySelector(".verdict").textContent = c.prompt || "Have a guess…";
+        for (let s = 1; s <= c.auto; s++) timers.push(setTimeout(()=>{ if (tok !== acToken) return;
+          if (s < c.auto) ac.textContent = c.auto - s; else autoReveal(el, c); }, reduce ? 0 : s*1000)); }
       const bl = el.querySelector(".barlist"); if (bl){ bl.hidden = true; bl.querySelectorAll("s").forEach(s=>s.style.width="0"); } }
     el.querySelectorAll(".items li").forEach((li,k)=>{ li.classList.remove("in"); timers.push(setTimeout(()=>li.classList.add("in"), reduce?0:300+k*(c.step||900))); });
     // months: each shutter rolls down, and the curve grows to that month's point in step
@@ -894,7 +919,7 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
     stage.querySelectorAll(".ticker ul").forEach(u=>u.style.animationPlayState = v?"paused":"running");
     if (started){ if (v) music.pause(); else if (!music.ended && music.volume > 0) music.play().catch(()=>{}); }
   }
-  function start(){ audioCtx(); started = true; setPaused(false); startMusic(); sfx.tap(); show(1); }
+  function start(){ audioCtx(); started = true; setPaused(false); startMusic(); sfx.tap(); show(REC ? 0 : 1); }
 
   // intro: Start begins the story; the first card does not auto-advance
   stage.addEventListener("click", e=>{
@@ -905,6 +930,7 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
       const el = els[idx], c = cards[idx], pick = +g.dataset.guess;
       const gl = el.querySelector(".guess");
       if (c.options){   /* plain quiz: show right/wrong and the reveal, keep the buttons on screen */
+        acToken++; const ac0 = el.querySelector(".ac"); if (ac0) ac0.hidden = true;
         gl.classList.add("done");
         gl.querySelectorAll("button").forEach(b=>{ b.disabled = true; if (+b.dataset.guess === c.correct) b.classList.add("right"); });
         if (pick !== c.correct){ g.classList.add("wrong"); sfx.wrong(); } else { sfx.right(); sparks(g, 30); }
@@ -958,8 +984,8 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
   nextBtn.addEventListener("click", ()=>{ if (started){ sfx.tap(); next(); } else start(); });
   const zoneBack = document.getElementById("back"), zoneNext = document.getElementById("next");
   let holdT = 0, held = false;
-  function down(){ held = false; holdT = setTimeout(()=>{ held = true; setPaused(true); }, 280); }
-  function up(dir){ clearTimeout(holdT); if (held){ setPaused(false); return; } if (!started){ start(); return; } sfx.tap(); dir < 0 ? back() : next(); }
+  function down(){ if (REC && started) return; held = false; holdT = setTimeout(()=>{ held = true; setPaused(true); }, 280); }
+  function up(dir){ clearTimeout(holdT); if (held){ setPaused(false); return; } if (!started){ start(); return; } if (REC) return; sfx.tap(); dir < 0 ? back() : next(); }
   [[zoneBack,-1],[zoneNext,1]].forEach(([z,dir])=>{
     z.addEventListener("pointerdown", e=>{ e.preventDefault(); down(); });
     z.addEventListener("pointerup", ()=>up(dir));
@@ -969,6 +995,7 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
   document.querySelectorAll(".btn").forEach(b=>{ b.style.position="relative"; b.style.zIndex="7"; });
   pauseBtn.addEventListener("click", ()=>{ sfx.tap(); setPaused(!paused); });
   document.addEventListener("keydown", e=>{
+    if (REC && started) return;
     if (e.key === "ArrowRight"){ started ? next() : start(); }
     else if (e.key === "ArrowLeft"){ back(); }
     else if (e.key === " " && !(e.target instanceof HTMLButtonElement)){ e.preventDefault(); setPaused(!paused); }
