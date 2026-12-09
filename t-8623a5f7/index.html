@@ -475,7 +475,7 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
         <p class="sub tl-sub" style="margin-top:8px;font-size:16px">${esc(c.sub)}</p>`;
       case "bars": if (c.options){   /* plain quiz: pick an option, see the reveal line */
         const g = c.options.map((o,k)=>`<button type="button" data-guess="${k}">${esc(o)}</button>`).join("");
-        return `${L}<h2>${esc(c.title)}</h2><div class="guess">${g}</div>${c.countdown ? `<div class="big cd" data-cd="${c.countdown[0]}" aria-hidden="true">${c.countdown[0]}</div>` : ""}<p class="verdict" aria-live="polite"></p>`; }
+        return `${L}<h2>${esc(c.title)}</h2><div class="guess">${g}</div>${c.countdown ? `<div class="big cd" data-cd="${c.countdown[0]}" aria-hidden="true"></div>` : ""}<p class="verdict" aria-live="polite"></p>`; }
         { const max = Math.max(...c.bars.map(b=>b[1]));
         const b = c.bars.map(([n,v])=>`<div class="bar"><div><span>${esc(n)}</span><span class="bv" data-v="${v}">0</span></div><s data-w="${Math.round(v/max*100)}"></s></div>`).join("");
         const order = [1,0,3,2].filter(k=>k<c.bars.length);   /* answer is never first */
@@ -718,7 +718,7 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
       timers.push(setTimeout(()=>{ r.classList.add("in"); s.style.width = s.dataset.w+"%"; countUp(v, +v.dataset.rn, 800, 0); }, reduce ? 0 : 4300 + k*500));
     });
     // quiz countdown: back to the start number, hidden, until the answer is given
-    cdToken++; const cd0 = el.querySelector(".cd"); if (cd0){ cd0.classList.remove("in"); cd0.textContent = cd0.dataset.cd; }
+    cdToken++; const cd0 = el.querySelector(".cd"); if (cd0){ cd0.classList.remove("in"); cd0.textContent = ""; }   /* empty until answered: the card's rise-in would flash the answer (found 9 Dec 2026) */
     // guess card: reset to the question each time it is shown
     const gl = el.querySelector(".guess");
     if (gl){ gl.hidden = false; gl.classList.remove("done","fold"); el.querySelectorAll(".bv").forEach(v=>v.textContent="0"); gl.querySelectorAll("button").forEach(b=>{ b.className=""; b.disabled=false; });
