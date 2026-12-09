@@ -48,7 +48,7 @@ const DATA = {
       photos: [
         ["photos-drop/sign-hooks.jpg", "Five hooks forged as one-handed hand signs, for an outdoor contrast area", "Sign hooks", "center 30%"],
         ["photos-drop/rubik.jpg", "The Rubix wand being forged: a steel bar with a Rubik's style twist, held in the vice", "Rubix wand", "center 30%"],
-        ["photos-drop/tile-plaque.jpg", "Italian lemon tiles set in a forged frame with a scroll bracket", "Tile plaque", "right center"]
+        ["photos-drop/tile-plaque.jpg", "Italian lemon tiles set in a forged frame with a scroll bracket", "Tile plaque", "center"]
       ] },
 
     { type: "bars", auto: 5, theme: "terminal", secs: 7, after: 3,
@@ -77,11 +77,16 @@ const DATA = {
         ["treble-clef-1.jpg", "A forged iron treble clef standing against weathered fence boards.", "Treble clef", "center 45%"]
       ] },
 
-    { type: "list", theme: "copper", secs: 6, step: 500,
+    /* July: the busiest month (7 orders). Photos are the TYPES sold that month, from the website (not the exact pieces). */
+    { type: "photos", theme: "copper", secs: 8,
       label: "Highlight month",
-      title: "Highlight month",
-      items: [
-        ["July was the busiest month at the forge.", ""]
+      title: "July was our busiest month",
+      sub: "Some of what went out that month:",
+      photos: [
+        ["july-love-stakes.webp", "Two heart-topped love stakes with twisted shafts, standing in grass", "Love stakes", "center 40%"],
+        ["july-hearts.webp", "Forged steel hearts of different sizes on red cloth", "Hearts", "center"],
+        ["july-fire-tools.webp", "Forged fire pokers with scroll and twist handles in a log rack", "Fire tools", "center 30%"],
+        ["july-hair-slide.webp", "Two forged steel hair slides with pins, on a block of wood", "Hair slide", "center"]
       ] },
 
     { type: "ticker", theme: "paper", secs: 7,
@@ -93,7 +98,8 @@ const DATA = {
     { type: "channels", theme: "copper", secs: 6,
       label: "Where you found us",
       title: "Where you found us",
-      items: ["Etsy", "Facebook", "WhatsApp", "Friends and family", "PayPal"] },
+      items: ["Etsy", "Facebook", "WhatsApp", "Friends and family", "PayPal"],
+      boo: 0 },   /* panto boo on Etsy (Daniel, 9 Dec 2026: humour) */
 
     { type: "list", theme: "ink", secs: 8, step: 600,
       label: "The big one",
@@ -103,7 +109,18 @@ const DATA = {
         ["A new forge, a hood and a chimney", ""]
       ],
       note: ["Blooper:", "A beautiful frame weld for the bottom\u2026 at the wrong angle. No room for the coal bucket."],
-      img: ["photos-drop/forge-build.jpg", "The new forge in the garage: a big steel hearth with a hood, and the coal bucket inside"] },
+      img: ["photos-drop/forge-final.jpg", "The finished forge in the garage: a steel hearth under a big hood, a chimney up through the roof, and a quench tank beside it"] },
+
+    /* Kind words: Etsy reviews (2026) and one customer's Instagram story. No names (privacy rule). */
+    { type: "praise", theme: "ink", secs: 11, gap: 2600,
+      label: "Kind words",
+      title: "What you said",
+      quotes: [
+        ["What a stunning little spoon, a real eye catcher.", "Etsy review · copper scoop"],
+        ["Heavy, well crafted and beautiful wand.", "Etsy review · wand"],
+        ["Bought for a wedding gift. Great customer service… The gift was well received.", "Etsy review · love stake"],
+        ["…for making the BEST signs ever 🤍", "Shared on Instagram · wedding signs"]
+      ] },
 
     { type: "list", theme: "copper", secs: 8, step: 450,
       label: "Coming in 2027",
@@ -116,14 +133,14 @@ const DATA = {
       ],
       foot: "Thank you for every order, commission and share." },
 
-    { type: "poster", theme: "ink", secs: 8, extra: true,
+    { type: "poster", theme: "ink", secs: 9, extra: true,
       label: "2026 Wrapped",
       title: "Wig's Wonky Forge × 2026",
       stats: [
         ["50+", "pieces"],
         ["4", "countries"],
         ["1", "new forge"],
-        ["1", "blooper"],
+        ["1", "blooper", "Yea right, and the rest!"],   /* quip pops over the tile (Daniel, 9 Dec 2026) */
         ["4", "favourites"]
       ] },
 
@@ -420,6 +437,8 @@ blockquote{font-size:clamp(19px,5vw,22px);line-height:1.45;font-style:italic;bor
 .card.show > :nth-child(4), .card.show .intro > :nth-child(4), .card.show .outro > :nth-child(4){animation-delay:.24s}
 .card.show > :nth-child(n+5), .card.show .intro > :nth-child(n+5), .card.show .outro > :nth-child(n+5){animation-delay:.32s}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* parts that arrive on their own timer must not ride the rise-in, or they flash up early then vanish (blooper blip, 9 Dec 2026) */
+.card.show > .blooper, .card.show > .callout{animation:none}
 .card.show > .second{animation:none}   /* the second count has its own delayed entrance */
 /* numbers land with a little pop */
 .big.landed{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
@@ -470,7 +489,7 @@ h1,h2{letter-spacing:0}
 .photos figcaption{font:700 13px var(--display);margin-top:5px;text-align:center;color:var(--paper)}
 @media (prefers-reduced-motion:reduce){.photos figure{transition:none}}
 .photos.one{grid-template-columns:1fr;margin-top:12px}
-.photos.one img{aspect-ratio:5/4;max-height:30vh;object-position:center 25%}
+.photos.one img{aspect-ratio:4/5;width:auto;max-width:100%;max-height:30vh;margin:0 auto;object-position:center}
 .photos.tall img{aspect-ratio:4/5;max-height:25vh}
 .photos figure:last-child:nth-child(odd):not(:only-child){grid-column:1/-1;justify-self:center;width:50%}
 .blooper{margin-top:16px;padding-left:12px;border-left:3px solid var(--copper);font-size:14px;line-height:1.4;opacity:0;transform:translateY(10px);transition:opacity .6s,transform .6s}
@@ -485,7 +504,20 @@ h1,h2{letter-spacing:0}
 .chans span:nth-child(even){background:var(--ink);color:var(--paper)}
 .chans span.in{animation:chip .6s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes chip{0%{opacity:0;transform:scale(0)}55%{opacity:1;transform:scale(1.22)}100%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.chans span,.blooper{opacity:1;transform:none;transition:none;animation:none!important}.chans span.in{animation:none!important}}
+/* panto boo: the chip goes red and wobbles, then settles back */
+.chans span.boo{opacity:1;animation:boo 1.7s ease both}
+@keyframes boo{0%{transform:scale(1)}12%{transform:scale(1.2) rotate(-7deg);background:#b3261e;color:#fff;box-shadow:0 0 0 6px rgba(229,107,45,.45)}
+  26%{transform:scale(1.2) rotate(7deg);background:#b3261e;color:#fff}40%{transform:scale(1.18) rotate(-6deg);background:#b3261e;color:#fff}
+  54%{transform:scale(1.16) rotate(5deg);background:#b3261e;color:#fff}70%{transform:scale(1.12) rotate(-3deg);background:#b3261e;color:#fff;box-shadow:0 0 0 6px rgba(229,107,45,.3)}
+  100%{transform:scale(1)}}
+/* the quip sticker on a poster tile */
+.poster div{position:relative}
+.quip{position:absolute;right:-4px;top:78%;z-index:3;width:max-content;max-width:150px;padding:8px 12px;border-radius:12px;background:#E56B2D;color:#fff;
+  font:900 15px/1.2 var(--display);font-style:normal;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.45);
+  opacity:0;transform-origin:85% 20%;transform:rotate(-7deg) scale(0)}
+.quip.in{animation:quip .55s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes quip{0%{opacity:0;transform:rotate(-7deg) scale(0)}60%{opacity:1;transform:rotate(-7deg) scale(1.15)}100%{opacity:1;transform:rotate(-7deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.quip{opacity:1;transform:rotate(-7deg)}.chans span,.blooper{opacity:1;transform:none;transition:none;animation:none!important}.chans span.in{animation:none!important}}
 @media (max-height:780px){.intro .logo-vid{width:min(40vw,170px);margin-bottom:16px}.outro .logo-vid{width:84px;margin-bottom:12px}.outro .foot{margin-top:16px}}
 /* recording mode (?rec=1): a clean film for screen recording, no controls */
 .rec #nav,.rec [data-start]{visibility:hidden}
@@ -576,17 +608,17 @@ function main(){
         c.items.map(([a,b])=>`<li><strong>${esc(a)}</strong>${b?`<span>${esc(b)}</span>`:""}</li>`).join("")}</ul>${c.note?`<p class="blooper"><b>${esc(c.note[0])}</b> ${esc(c.note[1])}</p>`:""}${c.img?`<div class="photos one"><figure><img src="${esc(c.img[0])}" alt="${esc(c.img[1])}" loading="eager" onerror="this.closest('figure').remove()"></figure></div>`:""}${c.foot?`<p class="callout">${esc(c.foot)}</p>`:""}`;
       case "numbers": return `${L}<h2>${esc(c.title)}</h2><div class="nums">${
         c.rows.map(([n,suf,t])=>`<div class="nrow"><b data-n="${n}" data-suf="${esc(suf)}">0</b><span>${esc(t)}</span></div>`).join("")}</div>`;
-      case "photos": return `${L}<h2>${esc(c.title)}</h2><div class="photos${c.tall?" tall":""}">${
+      case "photos": return `${L}<h2>${esc(c.title)}</h2>${c.sub ? `<p class="sub">${esc(c.sub)}</p>` : ""}<div class="photos${c.tall?" tall":""}">${
         c.photos.map(([src,alt,cap,pos])=>`<figure><img src="${esc(src)}" alt="${esc(alt)}" style="object-position:${esc(pos||"center")}" loading="eager" onerror="this.closest('figure').remove()"><figcaption>${esc(cap)}</figcaption></figure>`).join("")}</div>`;
       case "quote": return `${L}<blockquote>${esc(c.quote)}</blockquote><p class="who">${esc(c.who)}</p>`;
       case "praise": return `${L}<h2>${esc(c.title)}</h2><div class="praise">${
         c.quotes.map(([q,w])=>`<div><blockquote>${esc(q)}</blockquote><p class="who">${esc(w)}</p></div>`).join("")}</div>
         <div class="pdots" aria-hidden="true">${c.quotes.map(()=>"<i></i>").join("")}</div>`;
       case "poster": return `${L}<h2>${esc(c.title)}</h2>
-        <div class="poster">${c.stats.map(([v,t])=>{
+        <div class="poster">${c.stats.map(([v,t,q])=>{
           const m = String(v).match(/^([\d,]+)(.*)$/);   // numbers (1,280+) count up, the suffix stays; words just appear
           const val = m ? `<b><em data-n="${m[1].replace(/,/g,"")}">0</em>${esc(m[2])}</b>` : `<b>${esc(v)}</b>`;
-          return `<div>${val}<span>${esc(t)}</span></div>`; }).join("")}</div>`;
+          return `<div>${val}<span>${esc(t)}</span>${q ? `<i class="quip">${esc(q)}</i>` : ""}</div>`; }).join("")}</div>`;
       case "outro": return `<div class="outro"><img class="logo-vid" src="logo.webp" alt="Wig's Wonky Forge stamp logo: a Celtic knot over an anvil">
         ${L}<h2>${esc(c.title)}</h2><p class="sign">${esc(c.sign)}</p>
         <p class="foot">${esc(c.foot)}</p></div>`;
@@ -830,8 +862,13 @@ function main(){
     // channels: pop in one by one, each with a bounce
     [...el.querySelectorAll(".chans span")].forEach((c2,k)=>{ c2.classList.remove("in");
       timers.push(setTimeout(()=>{ c2.classList.add("in"); sfx.land(); }, reduce ? 0 : 500 + k*350)); });
+    // panto boo on one chip, once they have all landed
+    if (c.type === "channels" && c.boo != null){ const bc = el.querySelectorAll(".chans span")[c.boo];
+      if (bc){ bc.classList.remove("boo"); timers.push(setTimeout(()=>{ bc.classList.add("boo"); sfx.boo(); }, reduce ? 0 : 500 + c.items.length*350 + 500)); } }
+    // quip stickers on poster tiles, after the big finish
+    el.querySelectorAll(".quip").forEach(qp=>{ qp.classList.remove("in"); timers.push(setTimeout(()=>{ qp.classList.add("in"); sfx.land(); }, reduce ? 0 : 600 + ptiles.length*700 + 1500)); });
     // blooper line: arrives after the last list item
-    el.querySelectorAll(".blooper").forEach(co=>{ co.classList.remove("in"); timers.push(setTimeout(()=>co.classList.add("in"), reduce?0:300+el.querySelectorAll(".items li").length*(c.step||900)+250)); });
+    el.querySelectorAll(".blooper").forEach(co=>{ co.classList.remove("in"); timers.push(setTimeout(()=>co.classList.add("in"), reduce?0:(el.querySelector(".photos.one") ? 2700 : 300+el.querySelectorAll(".items li").length*(c.step||900)+250))); });   /* with a photo, the note lands after it (photo arrives at 1.8 s) */
     // callout: arrives after the last list item
     el.querySelectorAll(".callout").forEach(co=>{ co.classList.remove("in"); timers.push(setTimeout(()=>co.classList.add("in"), reduce?0:300+el.querySelectorAll(".items li").length*(c.step||900)+250)); });
     // round rows: appear one by one after the main counts, each counting up
@@ -885,6 +922,7 @@ function main(){
      boundary so they land on the music. Effects are synthesised here (no files, no licence). */
   const TR = { src:"another-night.m4a", cycle:1.607, offset:1.318 };
   const VOL = .12;
+  const booSnd = new Audio("boo.m4a"); booSnd.preload = "auto";   /* panto boo for the Etsy chip */
   const music = new Audio(TR.src); music.preload = "auto"; music.volume = VOL;
   let muted = false, ac = null, master = null, fadeT = 0, lastPos = null;
   const muteBtn = document.getElementById("mute");
@@ -916,7 +954,9 @@ function main(){
     right:   () => { tone(1046.5, .18, "triangle", .2); tone(1568, .32, "triangle", .2, null, .1); },
     wrong:   () => tone(180, .22, "sine", .22, 95),
     sparkle: () => { for (let i=0;i<5;i++) tone(2200 + Math.random()*1800, .07, "sine", .05, null, i*.045); },
-    land:    () => tone(523.25, .12, "triangle", .1)
+    land:    () => tone(523.25, .12, "triangle", .1),
+    boo:     () => { (window.__sfxlog = window.__sfxlog || []).push(["boo", performance.now()]);   /* logged so the video recorder can add it */
+                     if (muted) return; booSnd.currentTime = 0; booSnd.volume = .3; booSnd.play().catch(()=>{}); }
   };
   function musicOn(){ return started && !music.paused && !music.ended; }
   function startMusic(){
